@@ -14,7 +14,7 @@ val modVersion = providers.gradleProperty("mod.version").get()
 val minecraftVersion = property("dep.minecraft")!!.toString()
 version = "$modVersion+mc$minecraftVersion"
 
-base.archivesName = "controlify"
+base.archivesName = "pocket-redstone"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
@@ -128,7 +128,8 @@ val commonManifest = manifests.manifest {
     version = project.version.toString()
     displayName = providers.gradleProperty("mod.name")
     description = providers.gradleProperty("mod.description")
-    authors.add("isXander")
+    authors.add("PocketRedstone")
+    contributors.add("isXander (Controlify)")
     iconPath = "icon.png"
     licenses.add("LGPL-3.0-or-later")
     issueTrackerUrl = providers.gradleProperty("mod.issuesUrl")
@@ -370,7 +371,7 @@ publishMods {
     dryRun = rootProject.publishMods.dryRun
 
 	version = "$modVersion+mc$minecraftVersion"
-	displayName = version.map { "Controlify $it" }
+	displayName = version.map { "Pocket Redstone $it" }
 
     file = tasks.universalJar.flatMap { it.archiveFile }
     modLoaders.addAll("fabric", "neoforge")
@@ -405,7 +406,7 @@ publishMods {
 publishing {
     publications {
         register<MavenPublication>("mavenJava") {
-			artifactId = "controlify"
+			artifactId = "pocket-redstone"
 
             from(components["java"])
             artifact(tasks.universalJar)
