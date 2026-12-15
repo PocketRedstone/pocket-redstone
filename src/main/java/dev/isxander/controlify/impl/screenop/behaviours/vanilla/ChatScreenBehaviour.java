@@ -46,7 +46,9 @@ public final class ChatScreenBehaviour implements ScreenBehaviour {
 		var controller = (ControllerImpl) input;
 
 		CmdSuggestionsController suggestionsController = access.controlify$getSuggestionsController();
-		if (suggestionsController != null) {
+		// Only while the suggestion list is showing; otherwise the keyboard uses the
+		// right stick to pick a suggested word.
+		if (suggestionsController != null && suggestionsController.controlify$hasAvailableSuggestions()) {
 			while (ControlifyActions.GUI_SECONDARY_NAVI_DOWN.on(controller).pulse().consumePulse()) {
 				if (suggestionsController.controlify$cycle(1)) {
 

@@ -92,7 +92,7 @@ public class KeyboardWidget extends AbstractWidget implements ContainerEventHand
 		).orElse(this.keys.isEmpty() ? null : this.keys.getFirst()));
 	}
 
-	private void arrangeKeys(KeyboardLayout layout) {
+	protected void arrangeKeys(KeyboardLayout layout) {
 		int keyCount = layout.keys().stream()
 				.mapToInt(List::size)
 				.sum();

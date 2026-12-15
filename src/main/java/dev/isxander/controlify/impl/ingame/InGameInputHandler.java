@@ -13,6 +13,7 @@ import dev.isxander.controlify.impl.ingame.look.CameraLookSink;
 import dev.isxander.controlify.impl.ingame.look.LookPipeline;
 import dev.isxander.controlify.impl.ingame.look.LookRegistryImpl;
 import dev.isxander.controlify.impl.gui.screen.RadialItems.RadialPage;
+import dev.isxander.controlify.impl.gui.screen.QuickChatItems;
 import dev.isxander.controlify.impl.gui.screen.RadialItems;
 import dev.isxander.controlify.impl.gui.screen.RadialMenuScreen;
 import dev.isxander.controlify.impl.server.ServerPolicies;
@@ -246,6 +247,16 @@ public class InGameInputHandler {
 					RadialItems.createActionPages(controller),
 					bonusPages,
 					Component.translatable("controlify.radial_menu.configure_hint"),
+					null
+			));
+		}
+
+		if (ControlifyActions.QUICK_CHAT.on(controller).pulse().consumeAllPulses()) {
+			MinecraftUtil.setScreen(new RadialMenuScreen(
+					controller,
+					ControlifyActions.QUICK_CHAT,
+					QuickChatItems.create(),
+					Component.translatable("controlify.quick_chat.hint"),
 					null
 			));
 		}

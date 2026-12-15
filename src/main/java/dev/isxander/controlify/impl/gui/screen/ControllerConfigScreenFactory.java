@@ -194,7 +194,7 @@ public class ControllerConfigScreenFactory {
 		List<OptionGroup> groups = new ArrayList<>();
 		makeDeadzoneGroup(settings, defaults, controller).ifPresent(groups::add);
 		makeActivationGroup(settings, defaults, controller).ifPresent(groups::add);
-		makeControllerMappingGroup(settings, defaults, controller).ifPresent(groups::add);
+		// no manual mapping maker: handheld controllers come through an Xbox driver and are mapped already
 		if (groups.isEmpty()) {
 			return Optional.empty();
 		}
@@ -662,41 +662,6 @@ public class ControllerConfigScreenFactory {
 		group.option(longPressOption);
 
 		return Optional.of(group.build());
-	}
-
-	private Optional<OptionGroup> makeControllerMappingGroup(
-			ProfileSettings settings,
-			ProfileSettings defaults,
-			Optional<ControllerImpl> controllerOpt
-	) {
-		if (controllerOpt.isEmpty()) {
-			return Optional.empty();
-		}
-		ControllerImpl controller = controllerOpt.get();
-
-		DeviceSettings config = Controlify.instance().config().getSettings()
-				.getOrCreateDeviceSettings(controller.uid());
-		DeviceSettings def = DeviceSettings.defaults(controller.uid());
-
-		return Optional.of(OptionGroup.createBuilder()
-				.name(Component.translatable("controlify.gui.group.controller_mapping"))
-				.option(LabelOption.create(Component.translatable("controlify.gui.controller_mapping.explanation")))
-				.option(ButtonOption.createBuilder()
-						.name(Component.translatable("controlify.gui.create_gamepad_mapping"))
-						.description(OptionDescription.of(Component.translatable("controlify.gui.create_gamepad_mapping.tooltip")))
-						.action((screen, button) -> MinecraftUtil.setScreen(ControllerMappingMakerScreen.createGamepadMapping(controller, screen)))
-						.build())
-				.option(ButtonOption.createBuilder()
-						.name(Component.translatable("controlify.gui.clear_mapping"))
-						.description(OptionDescription.of(Component.translatable("controlify.gui.clear_mapping.tooltip")))
-						.action((screen, button) -> {
-							config.mapping = def.mapping;
-							controller.input().reloadControllerMapping();
-							Controlify.instance().config().saveSafely();
-						})
-						.build())
-				.collapsed(true)
-				.build());
 	}
 
 	private List<OptionGroup> makeVibrationGroups(

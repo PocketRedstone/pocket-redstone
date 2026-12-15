@@ -6,6 +6,8 @@
  */
 package dev.isxander.controlify.api.gui.keyboard;
 
+import org.jspecify.annotations.Nullable;
+
 /// Represents a target/consumer for keyboard input.
 /// A target accepts input from the on-screen keyboard.
 /// It can have various capabilities, all of which are optional to implement.
@@ -42,6 +44,24 @@ public interface InputTarget {
 	}
 
 	default boolean moveCursor(int amount) {
+		return false;
+	}
+
+	/// The text before the cursor, which the keyboard reads to suggest the word being typed.
+	/// @return the text, or null if this target does not share it
+	default @Nullable String textBeforeCursor() {
+		return null;
+	}
+
+	/// Whether this target takes chat commands, so the keyboard can list the server's commands.
+	default boolean acceptsCommands() {
+		return false;
+	}
+
+	/// Replaces all of the text and puts the cursor at the end.
+	/// @param text the new text
+	/// @return whether the text was replaced
+	default boolean replaceText(String text) {
 		return false;
 	}
 

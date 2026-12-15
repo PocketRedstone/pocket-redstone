@@ -25,6 +25,12 @@ public class DebugProperties {
 	public static final boolean DEBUG_SNAPPING = boolProp("controlify.debug.snapping", false, false);
 	/// Forces all gamepads to be treated as a regular joystick
 	public static final boolean FORCE_JOYSTICK = boolProp("controlify.debug.force_joystick", false, false);
+	/// Keeps joysticks that share a vendor and product ID with a connected gamepad.
+	/// Handhelds such as the Legion Go expose their built-in controller both as a mapped gamepad
+	/// and as several raw interfaces; by default only the gamepad is loaded.
+	/// Use the old grid keyboard instead of the flower keyboard.
+	public static final boolean GRID_KEYBOARD = boolProp("controlify.debug.grid_keyboard", false, false);
+	public static final boolean KEEP_DUPLICATE_JOYSTICKS =boolProp("controlify.debug.keep_duplicate_joysticks", false, false);
 	/// Debug dumps after finishing init
 	public static final boolean INIT_DUMP = boolProp("controlify.debug.init_dump", false, true);
 	/// Use a custom url to access CEF, you can use remote access here to receive control remotely.

@@ -80,6 +80,23 @@ public class ControllerManager implements Closeable {
 		}
 	}
 
+	private boolean removingDuplicate = false;
+
+	/// Removes a controller that turned out to be a duplicate interface of another connected device.
+	/// Unlike a real disconnect, the player is not told about it.
+	public void removeDuplicateController(UniqueControllerID controllerUcid) {
+		this.removingDuplicate = true;
+		try {
+			this.removeController(controllerUcid);
+		} finally {
+			this.removingDuplicate = false;
+		}
+	}
+
+	public boolean isRemovingDuplicate() {
+		return this.removingDuplicate;
+	}
+
 	public Optional<ControllerImpl> getControllerByUcid(UniqueControllerID ucid) {
 		return Optional.ofNullable(this.controllersByUcid.get(ucid));
 	}

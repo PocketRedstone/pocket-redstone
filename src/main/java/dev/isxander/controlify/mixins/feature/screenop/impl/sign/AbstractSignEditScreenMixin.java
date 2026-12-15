@@ -15,6 +15,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.isxander.controlify.api.gui.keyboard.KeyboardLayouts;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.gui.keyboard.KeyboardWidget;
+import dev.isxander.controlify.impl.gui.keyboard.KeyboardWidgets;
 import dev.isxander.controlify.impl.gui.keyboard.MixinInputTarget;
 import dev.isxander.controlify.impl.screenop.behaviours.vanilla.SignEditingBehaviour;
 import net.minecraft.client.gui.Font;
@@ -71,9 +72,19 @@ public abstract class AbstractSignEditScreenMixin extends Screen implements Sign
 			if (!Controlify.instance().currentInputMode().isController() && this.keyboard == null) return;
 			if (!c.settings().generic.keyboard.showOnScreenKeyboard) return;
 
-			int keyboardHeight = (int) (this.height * 0.5f);
-			this.addRenderableWidget(this.keyboard = new KeyboardWidget(0, this.height - keyboardHeight, this.width, keyboardHeight, Controlify.instance().keyboardLayoutManager().getLayout(KeyboardLayouts.SIMPLE), this));
+			int keyboardHeight = KeyboardWidgets.height(this.height);
+			this.addRenderableWidget(this.keyboard = KeyboardWidgets.create(0, this.height - keyboardHeight, this.width, keyboardHeight, Controlify.instance().keyboardLayoutManager().getLayout(KeyboardLayouts.SIMPLE), this));
 		});
+	}
+
+	/**
+	 * The keyboard is the only control on the sign screen, so it starts focused.
+	 */
+	@Inject(method = "init", at = @At("TAIL"))
+	private void focusKeyboard(CallbackInfo ci) {
+		if (this.keyboard != null) {
+			this.setInitialFocus(this.keyboard);
+		}
 	}
 
 	/**

@@ -48,6 +48,19 @@ public record EditBoxInputTarget(EditBox editBox) implements InputTarget {
 	}
 
 	@Override
+	public String textBeforeCursor() {
+		String value = this.editBox.getValue();
+		return value.substring(0, Math.min(this.editBox.getCursorPosition(), value.length()));
+	}
+
+	@Override
+	public boolean replaceText(String text) {
+		this.editBox.setValue(text);
+		this.editBox.moveCursorToEnd(false);
+		return true;
+	}
+
+	@Override
 	public boolean supportsCopying() {
 		return true;
 	}

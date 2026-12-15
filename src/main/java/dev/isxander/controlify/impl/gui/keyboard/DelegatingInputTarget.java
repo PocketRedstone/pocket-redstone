@@ -7,6 +7,7 @@
 package dev.isxander.controlify.impl.gui.keyboard;
 
 import dev.isxander.controlify.api.gui.keyboard.InputTarget;
+import org.jspecify.annotations.Nullable;
 
 public class DelegatingInputTarget implements InputTarget {
 	private final InputTarget target;
@@ -53,5 +54,20 @@ public class DelegatingInputTarget implements InputTarget {
 	@Override
 	public boolean moveCursor(int amount) {
 		return this.target.moveCursor(amount);
+	}
+
+	@Override
+	public @Nullable String textBeforeCursor() {
+		return this.target.textBeforeCursor();
+	}
+
+	@Override
+	public boolean acceptsCommands() {
+		return this.target.acceptsCommands();
+	}
+
+	@Override
+	public boolean replaceText(String text) {
+		return this.target.replaceText(text);
 	}
 }

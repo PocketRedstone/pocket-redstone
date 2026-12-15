@@ -9,6 +9,7 @@ package dev.isxander.controlify.impl.action;
 import dev.isxander.controlify.api.action.ActionLayerRegistry;
 import dev.isxander.controlify.api.action.BuiltinActionLayers;
 import dev.isxander.controlify.api.action.ActionLayerMode;
+import dev.isxander.controlify.impl.gui.keyboard.FlowerKeyboardWidget;
 import dev.isxander.controlify.impl.gui.screen.RadialMenuScreen;
 import dev.isxander.controlify.impl.screenop.ScreenRuntime;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
@@ -62,6 +63,14 @@ public final class ActionLayerRegistryImpl implements ActionLayerRegistry {
 				.activeWhen(mc -> MinecraftUtil.getScreen() instanceof RadialMenuScreen)
 				.requires(BuiltinActionLayers.ANY_SCREEN)
 				.above(BuiltinActionLayers.V_MOUSE_CURSOR)
+				.register();
+		// The flower keyboard owns the stick, face buttons, triggers and d-pad while it is focused.
+		this.layer(BuiltinActionLayers.KEYBOARD_WHEEL)
+				.mode(ActionLayerMode.OVERLAY)
+				.activeWhen(mc -> FlowerKeyboardWidget.isFocusedOn(MinecraftUtil.getScreen()))
+				.requires(BuiltinActionLayers.ANY_SCREEN)
+				.above(BuiltinActionLayers.V_MOUSE_CURSOR)
+				.below(BuiltinActionLayers.RADIAL_MENU)
 				.register();
 		// Screen sub-layers overlap on purpose: which of their actions applies depends on what is
 		// hovered or focused, so they consume nothing and the screen behaviours decide.

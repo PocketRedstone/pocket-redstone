@@ -7,6 +7,7 @@
 package dev.isxander.controlify.impl.gui.keyboard;
 
 import dev.isxander.controlify.api.gui.keyboard.InputTarget;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A wrapper to {@link InputTarget} to add alternative method names,
@@ -67,5 +68,25 @@ public interface MixinInputTarget extends InputTarget {
 	}
 	default boolean moveCursor(int amount) {
 		return controlify$moveCursor(amount);
+	}
+
+	default @Nullable String controlify$textBeforeCursor() {
+		return null;
+	}
+	default boolean controlify$acceptsCommands() {
+		return false;
+	}
+	default boolean controlify$replaceText(String text) {
+		return false;
+	}
+
+	default @Nullable String textBeforeCursor() {
+		return controlify$textBeforeCursor();
+	}
+	default boolean acceptsCommands() {
+		return controlify$acceptsCommands();
+	}
+	default boolean replaceText(String text) {
+		return controlify$replaceText(text);
 	}
 }

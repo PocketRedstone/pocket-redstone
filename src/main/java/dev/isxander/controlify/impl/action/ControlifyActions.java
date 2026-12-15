@@ -36,7 +36,8 @@ public final class ControlifyActions {
 	public static final Component MISC_CATEGORY = KeyMapping.Category.MISC.label();
 	public static final Component DEBUG_CATEGORY = Component.translatable("controlify.binding_category.debug");
 	public static final Component GUI_CATEGORY = Component.translatable("controlify.binding_category.gui");
-	public static final Component RADIAL_CATEGORY = Component.translatable("controlify.gui.radial_menu");
+	public static final Component KEYBOARD_CATEGORY = Component.translatable("controlify.binding_category.keyboard");
+	public static final Component RADIAL_CATEGORY =Component.translatable("controlify.gui.radial_menu");
 	public static final Component VMOUSE_CATEGORY = Component.translatable("controlify.binding_category.vmouse");
 
 	public static final ActionAccessor WALK_FORWARD = register(ActionSpec.builder()
@@ -208,6 +209,10 @@ public final class ControlifyActions {
 			.id(CUtil.rl("open_chat"))
 			.category(MISC_CATEGORY)
 			.layer(BuiltinActionLayers.IN_GAME));
+	public static final ActionAccessor QUICK_CHAT = register(ActionSpec.builder()
+			.id(CUtil.rl("quick_chat"))
+			.category(MISC_CATEGORY)
+			.layer(BuiltinActionLayers.IN_GAME, BuiltinActionLayers.RADIAL_MENU));
 	public static final ActionAccessor TOGGLE_HUD_VISIBILITY = register(ActionSpec.builder()
 			.id(CUtil.rl("toggle_hud_visibility"))
 			.category(MISC_CATEGORY)
@@ -296,6 +301,27 @@ public final class ControlifyActions {
 			.id(CUtil.rl("gui_abstract_action_3"))
 			.category(GUI_CATEGORY)
 			.layer(BuiltinActionLayers.REGULAR_SCREEN));
+	/// Presses the on-screen keyboard's Enter key. The keyboard layouts used to point Enter at
+	/// `pause`, which lives on the in-game layer and so can never fire while a screen is open.
+	public static final ActionAccessor GUI_KEYBOARD_ENTER = register(ActionSpec.builder()
+			.id(CUtil.rl("gui_keyboard_enter"))
+			.category(GUI_CATEGORY)
+			.layer(BuiltinActionLayers.REGULAR_SCREEN));
+	public static final ActionAccessor KEYBOARD_PETAL_UP = keyboardWheel("keyboard_petal_up");
+	public static final ActionAccessor KEYBOARD_PETAL_DOWN = keyboardWheel("keyboard_petal_down");
+	public static final ActionAccessor KEYBOARD_PETAL_LEFT = keyboardWheel("keyboard_petal_left");
+	public static final ActionAccessor KEYBOARD_PETAL_RIGHT = keyboardWheel("keyboard_petal_right");
+	public static final ActionAccessor KEYBOARD_KEY_NORTH = keyboardWheel("keyboard_key_north");
+	public static final ActionAccessor KEYBOARD_KEY_EAST = keyboardWheel("keyboard_key_east");
+	public static final ActionAccessor KEYBOARD_KEY_SOUTH = keyboardWheel("keyboard_key_south");
+	public static final ActionAccessor KEYBOARD_KEY_WEST = keyboardWheel("keyboard_key_west");
+	public static final ActionAccessor KEYBOARD_SHIFT = keyboardWheel("keyboard_shift");
+	public static final ActionAccessor KEYBOARD_SYMBOLS = keyboardWheel("keyboard_symbols");
+	public static final ActionAccessor KEYBOARD_HISTORY_UP = keyboardWheel("keyboard_history_up");
+	public static final ActionAccessor KEYBOARD_HISTORY_DOWN = keyboardWheel("keyboard_history_down");
+	public static final ActionAccessor KEYBOARD_CURSOR_LEFT = keyboardWheel("keyboard_cursor_left");
+	public static final ActionAccessor KEYBOARD_CURSOR_RIGHT = keyboardWheel("keyboard_cursor_right");
+	public static final ActionAccessor KEYBOARD_COMMANDS = keyboardWheel("keyboard_commands");
 	public static final ActionAccessor GUI_NAVI_UP = register(ActionSpec.builder()
 			.id(CUtil.rl("gui_navi_up"))
 			.category(GUI_CATEGORY)
@@ -424,6 +450,13 @@ public final class ControlifyActions {
 			.id(CUtil.rl("vmouse_toggle"))
 			.category(VMOUSE_CATEGORY)
 			.layer(BuiltinActionLayers.ANY_SCREEN));
+
+	private static ActionAccessor keyboardWheel(String path) {
+		return register(ActionSpec.builder()
+				.id(CUtil.rl(path))
+				.category(KEYBOARD_CATEGORY)
+				.layer(BuiltinActionLayers.KEYBOARD_WHEEL));
+	}
 
 	private static ActionAccessor register(ActionSpecBuilder builder) {
 		return ActionSpecRegistryImpl.INSTANCE.register(builder.build());

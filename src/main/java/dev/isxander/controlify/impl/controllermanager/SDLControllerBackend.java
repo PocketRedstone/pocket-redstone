@@ -26,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.util.List;
 import java.util.Optional;
 
 public class SDLControllerBackend extends ControllerBackend {
@@ -139,7 +140,85 @@ public class SDLControllerBackend extends ControllerBackend {
 	private void tryCreateAndAddController(SdlJoystickId jid, boolean hotplugged) {
 		HIDID hidId = this.getJoystickHIDID(jid);
 		ControllerType type = this.getControllerType(hidId);
+
+		if (!DebugProperties.KEEP_DUPLICATE_JOYSTICKS && isIdentifiable(hidId)) {
+			int score = this.interfaceScore(jid, type);
+
+			// a better interface of the same physical device is already known: this one is a duplicate
+			for (SdlJoystickId other : this.sdl.joystick().SDL_GetJoysticks()) {
+				if (other.equals(jid)) continue;
+				HIDID otherHid = this.getJoystickHIDID(other);
+				if (otherHid.equals(hidId) && this.interfaceScore(other, this.getControllerType(otherHid)) > score) {
+					this.logger.log("Ignoring joystick #{} ({}, {}): a better interface of the same device is connected.",
+							jid.value(), this.driverHint(jid), hidId);
+					return;
+				}
+			}
+
+			// this interface arrived after worse ones (GameInput enumerates late on Windows): replace them
+			this.removeWorseInterfaces(jid, hidId, score);
+		}
+
 		this.createAndAddController(new ControllerInfo(new SDLUniqueControllerID(jid), type, hidId), hotplugged);
+	}
+
+	private boolean isGamepad(SdlJoystickId jid, ControllerType type) {
+		return this.sdl.gamepad().SDL_IsGamepad(jid) && !DebugProperties.FORCE_JOYSTICK && !type.forceJoystick();
+	}
+
+	/// Handhelds (Legion Go, ROG Ally, MSI Claw and others) expose their built-in controller several times:
+	/// once as an Xbox-style gamepad from the vendor's software and again as raw interfaces with the same
+	/// vendor and product ID. The raw interfaces have no usable mapping, and because they enumerate first
+	/// they used to become the active controller and send the player to the mapping screen.
+	/// For each physical device only the best-scoring interfaces are loaded:
+	/// +2 if SDL has a gamepad mapping for it, +1 if it comes through an Xbox driver.
+	/// Two identical controllers score the same, so both are kept.
+	private int interfaceScore(SdlJoystickId jid, ControllerType type) {
+		int score = 0;
+		if (this.isGamepad(jid, type)) score += 2;
+		if (isXboxDriver(this.driverSignature(jid))) score += 1;
+		return score;
+	}
+
+	private static boolean isXboxDriver(@Nullable Byte driverSignature) {
+		if (driverSignature == null) return false;
+		return switch ((char) driverSignature.byteValue()) {
+			case 'x', 'g', 'w' -> true; // XInput, GameInput, Windows Gaming Input
+			default -> false;
+		};
+	}
+
+	private @Nullable Byte driverSignature(SdlJoystickId jid) {
+		try {
+			return DecodedGUID.fromGUID(this.sdl.joystick().SDL_GetJoystickGUIDForID(jid)).driverSignature();
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	private String driverHint(SdlJoystickId jid) {
+		Byte sig = this.driverSignature(jid);
+		return sig == null ? "no driver signature" : DecodedGUID.getDriverHint(sig);
+	}
+
+	private static boolean isIdentifiable(HIDID hidId) {
+		return hidId.vendorId() != 0 || hidId.productId() != 0;
+	}
+
+	private void removeWorseInterfaces(SdlJoystickId betterJid, HIDID hidId, int betterScore) {
+		List<UniqueControllerID> worse = this.controllerManager.getAllControllers().stream()
+				.map(ControllerImpl::info)
+				.filter(info -> info.ucid() instanceof SDLUniqueControllerID sdlId
+						&& !sdlId.jid().equals(betterJid)
+						&& info.hid().equals(hidId)
+						&& this.interfaceScore(sdlId.jid(), info.type()) < betterScore)
+				.map(ControllerInfo::ucid)
+				.toList();
+
+		for (UniqueControllerID ucid : worse) {
+			this.logger.log("Removing {} ({}): a better interface of the same device connected.", ucid, hidId);
+			this.controllerManager.removeDuplicateController(ucid);
+		}
 	}
 
 	@Override
@@ -163,7 +242,7 @@ public class SDLControllerBackend extends ControllerBackend {
 		SdlJoystickId jid = ucid.jid();
 		controllerLogger.debugLog("Creating controller: {}", jid.value());
 
-		boolean isGamepad = this.sdl.gamepad().SDL_IsGamepad(jid) && !DebugProperties.FORCE_JOYSTICK && !type.forceJoystick();
+		boolean isGamepad = this.isGamepad(jid, type);
 		controllerLogger.debugLog("Controller is gamepad: {}", isGamepad);
 
 		EventSource<SDLControllerEvent> controllerEventSource = this.controllerEventBus

@@ -33,6 +33,9 @@ public final class BuiltinActionLayers {
 	public static final Identifier V_MOUSE_CURSOR = CUtil.rl("vmouse_cursor");
 	/// The radial menu is open. Overlay, so its inputs shadow the screen layers below.
 	public static final Identifier RADIAL_MENU = CUtil.rl("radial_menu");
+	/// The flower on-screen keyboard is focused. Overlay, so the stick and face buttons type
+	/// instead of navigating the screen behind it.
+	public static final Identifier KEYBOARD_WHEEL = CUtil.rl("keyboard_wheel");
 
 	private BuiltinActionLayers() {
 	}

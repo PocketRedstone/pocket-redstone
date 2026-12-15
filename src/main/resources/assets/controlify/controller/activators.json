@@ -237,6 +237,46 @@
   "controlify:gui_abstract_action_1": "span",
   "controlify:gui_abstract_action_2": "span",
   "controlify:gui_abstract_action_3": "span",
+  "controlify:gui_keyboard_enter": "span",
+  "controlify:keyboard_petal_up": "continuous",
+  "controlify:keyboard_petal_down": "continuous",
+  "controlify:keyboard_petal_left": "continuous",
+  "controlify:keyboard_petal_right": "continuous",
+  "controlify:keyboard_key_north": "span",
+  "controlify:keyboard_key_east": "span",
+  "controlify:keyboard_key_south": "span",
+  "controlify:keyboard_key_west": "span",
+  "controlify:keyboard_commands": "span",
+  "controlify:quick_chat": {
+    "type": "span",
+    "editable": true
+  },
+  "controlify:keyboard_shift": "span",
+  "controlify:keyboard_symbols": "span",
+  "controlify:keyboard_history_up": {
+    "type": "pulse_repeat_latch",
+    "source_latch": "span",
+    "initial_delay_ms": 500,
+    "repeat_delay_ms": 150
+  },
+  "controlify:keyboard_history_down": {
+    "type": "pulse_repeat_latch",
+    "source_latch": "span",
+    "initial_delay_ms": 500,
+    "repeat_delay_ms": 150
+  },
+  "controlify:keyboard_cursor_left": {
+    "type": "pulse_repeat_latch",
+    "source_latch": "span",
+    "initial_delay_ms": 400,
+    "repeat_delay_ms": 60
+  },
+  "controlify:keyboard_cursor_right": {
+    "type": "pulse_repeat_latch",
+    "source_latch": "span",
+    "initial_delay_ms": 400,
+    "repeat_delay_ms": 60
+  },
   "controlify:gui_navi_up": {
     "type": "pulse_repeat_latch",
     "source_latch": "span",

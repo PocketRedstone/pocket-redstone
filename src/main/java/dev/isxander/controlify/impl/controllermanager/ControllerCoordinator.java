@@ -17,7 +17,6 @@ import dev.isxander.controlify.impl.config.settings.device.DeviceSettings;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.controller.ControllerInfo;
 import dev.isxander.controlify.impl.driver.sdl.SDLNativesLoader;
-import dev.isxander.controlify.impl.gui.screen.AskToMapControllerScreen;
 import dev.isxander.controlify.impl.gui.screen.BluetoothWarningScreen;
 import dev.isxander.controlify.impl.input.signal.PhysicalInputSignal;
 import dev.isxander.controlify.impl.input.signal.PhysicalSignal;
@@ -33,6 +32,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import static dev.isxander.controlify.impl.utils.ControllerUtils.wrapControllerError;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -199,10 +199,17 @@ public class ControllerCoordinator implements AutoCloseable {
 
 	public void applyControllerSelection(boolean changeInputMode) {
 		String selectedUid = this.config.getActiveProfile().controllerUid;
+		// a remembered controller that isn't connected must not leave the player with no controller
+		boolean anyController = selectedUid == null || !this.isConnected(selectedUid);
 		ControllerImpl selected = this.controllerManager.getAllControllers().stream()
-				.filter(controller -> selectedUid == null || selectedUid.equals(controller.uid()))
-				.findFirst().orElse(null);
+				.filter(controller -> anyController || selectedUid.equals(controller.uid()))
+				.min(Comparator.comparing((ControllerImpl controller) -> !controller.input().isGamepad()))
+				.orElse(null);
 		this.setCurrentController(selected, changeInputMode);
+	}
+
+	private boolean isConnected(String uid) {
+		return this.controllerManager.getControllerByUid(uid).isPresent();
 	}
 
 	/// Recreates type-dependent drivers and components through the normal remove/add lifecycle.
@@ -262,15 +269,16 @@ public class ControllerCoordinator implements AutoCloseable {
 		}
 
 		String selectedUid = this.config.getActiveProfile().controllerUid;
-		if (selectedUid == null || selectedUid.equals(controller.uid())) {
-			this.setCurrentController(controller, true);
+		if (selectedUid == null || selectedUid.equals(controller.uid()) || !this.isConnected(selectedUid)) {
+			// a gamepad never gives way to a raw joystick that happened to connect first
+			if (this.currentController == null || selectedUid != null && selectedUid.equals(controller.uid())
+					|| controller.input().isGamepad() && !this.currentController.input().isGamepad()) {
+				this.setCurrentController(controller, true);
+			}
 		}
 
+		// No "map your controller" prompt: handheld players should never have to build a mapping by hand.
 		SetupWizard wizard = new SetupWizard();
-		wizard.addStage(
-				() -> !controller.input().isGamepad()
-						&& this.config.getSettings().getOrCreateDeviceSettings(controller.uid()).mapping == null,
-				nextScreen -> new AskToMapControllerScreen(controller, nextScreen));
 		wizard.addStage(
 				() -> controller.dualsense().isPresent()
 						&& controller.bluetoothDevice().map(bt -> !bt.settings().dontShowWarning).orElse(false),
@@ -318,12 +326,20 @@ public class ControllerCoordinator implements AutoCloseable {
 		if (this.reinitializing) {
 			return;
 		}
+		boolean duplicate = this.controllerManager.isRemovingDuplicate();
 		if (this.currentController == controller) {
-			ControllerImpl fallback = this.config.getActiveProfile().controllerUid == null
+			String selectedUid = this.config.getActiveProfile().controllerUid;
+			ControllerImpl fallback = selectedUid == null || duplicate || !this.isConnected(selectedUid)
 					? this.controllerManager.getAllControllers().stream()
-							.filter(candidate -> candidate != controller).findFirst().orElse(null)
+							.filter(candidate -> candidate != controller)
+							.min(Comparator.comparing((ControllerImpl candidate) -> !candidate.input().isGamepad()))
+							.orElse(null)
 					: null;
-			this.setCurrentController(fallback, true);
+			this.setCurrentController(fallback, !duplicate);
+		}
+		if (duplicate) {
+			// a duplicate interface of a still-connected device: nothing was unplugged
+			return;
 		}
 		MinecraftUtil.sendToast(
 				Component.translatable("controlify.toast.controller_disconnected.title"),

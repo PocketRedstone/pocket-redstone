@@ -63,7 +63,7 @@ public class KeyboardOverlayScreen extends Screen {
 		ScreenRectangle keyboardRect = this.keyboardPositioner.positionKeyboard(this.width, this.height);
 
 		this.keyboardWidget = this.addRenderableWidget(
-				new KeyboardWidget(
+				KeyboardWidgets.create(
 						keyboardRect.left(),
 						keyboardRect.top(),
 						keyboardRect.width(),
@@ -72,6 +72,12 @@ public class KeyboardOverlayScreen extends Screen {
 						this.inputTarget
 				)
 		);
+	}
+
+	@Override
+	protected void setInitialFocus() {
+		// The keyboard is the only thing on this screen, so it starts focused.
+		this.setInitialFocus(this.keyboardWidget);
 	}
 
 	@Override

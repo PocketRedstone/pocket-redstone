@@ -14,6 +14,7 @@ import dev.isxander.controlify.api.gui.keyboard.KeyboardLayouts;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.gui.keyboard.ChatKeyboardDucky;
 import dev.isxander.controlify.impl.gui.keyboard.KeyboardWidget;
+import dev.isxander.controlify.impl.gui.keyboard.KeyboardWidgets;
 import dev.isxander.controlify.impl.gui.keyboard.MixinInputTarget;
 import dev.isxander.controlify.impl.screenop.behaviours.vanilla.ChatScreenBehaviour;
 import net.minecraft.client.gui.components.CommandSuggestions;
@@ -60,9 +61,9 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 			if (!Controlify.instance().currentInputMode().isController() && this.keyboard == null) return;
 			if (!c.settings().generic.keyboard.showOnScreenKeyboard) return;
 
-			this.shiftChatAmt = 0.5f;
-			int keyboardHeight = (int) (this.height * this.shiftChatAmt);
-			this.addRenderableWidget(this.keyboard = new KeyboardWidget(0, this.height - keyboardHeight, this.width, keyboardHeight, Controlify.instance().keyboardLayoutManager().getLayout(KeyboardLayouts.FULL), this));
+			int keyboardHeight = KeyboardWidgets.height(this.height);
+			this.shiftChatAmt = (float) keyboardHeight / this.height;
+			this.addRenderableWidget(this.keyboard = KeyboardWidgets.create(0, this.height - keyboardHeight, this.width, keyboardHeight, Controlify.instance().keyboardLayoutManager().getLayout(KeyboardLayouts.FULL), this));
 		});
 	}
 
@@ -132,9 +133,16 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 
 	@Override
 	public boolean controlify$acceptKeyCode(int keycode, int scancode, int modifiers) {
+		// Keys the chat screen itself handles: sending, closing, completing commands
+		// and stepping through sent messages or suggestions.
 		boolean bypassInput = List.of(
 				InputConstants.KEY_RETURN,
-				InputConstants.KEY_ESCAPE
+				InputConstants.KEY_ESCAPE,
+				InputConstants.KEY_TAB,
+				InputConstants.KEY_UP,
+				InputConstants.KEY_DOWN,
+				InputConstants.KEY_PAGEUP,
+				InputConstants.KEY_PAGEDOWN
 		).contains(keycode);
 
 		Predicate<GuiEventListener> keyPress = listener -> listener.keyPressed(dev.isxander.controlify.impl.utils.KeyEvents.of(keycode, scancode, modifiers));
@@ -164,6 +172,24 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 	@Override
 	public boolean controlify$moveCursor(int amount) {
 		this.input.moveCursor(amount, false);
+		return true;
+	}
+
+	@Override
+	public String controlify$textBeforeCursor() {
+		String value = this.input.getValue();
+		return value.substring(0, Math.min(this.input.getCursorPosition(), value.length()));
+	}
+
+	@Override
+	public boolean controlify$acceptsCommands() {
+		return true;
+	}
+
+	@Override
+	public boolean controlify$replaceText(String text) {
+		this.input.setValue(text);
+		this.input.moveCursorToEnd(false);
 		return true;
 	}
 
