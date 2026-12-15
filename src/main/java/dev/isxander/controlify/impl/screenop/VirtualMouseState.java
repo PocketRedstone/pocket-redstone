@@ -45,9 +45,32 @@ public final class VirtualMouseState implements VirtualMouse {
 	private Set<SnapPoint> snapPoints = Set.of();
 	private @Nullable SnapPoint lastSnappedPoint;
 	private final Vector2d previousMoveImpulse = new Vector2d();
+	/// Screens made of slots offer hopping: the left stick jumps between snap points instead
+	/// of gliding, as a handheld player expects. The View button swaps to the free cursor, and
+	/// that choice lasts for the rest of the session.
+	private boolean hopOffered;
+	private static boolean freeCursorPreferred;
 
 	VirtualMouseState(ScreenContextImpl<?> context) {
 		this.context = context;
+	}
+
+	void offerHopMovement() {
+		hopOffered = true;
+	}
+
+	public boolean hopOffered() {
+		return hopOffered;
+	}
+
+	public boolean hopMovement() {
+		return hopOffered && !freeCursorPreferred;
+	}
+
+	/// Swaps between hopping and the free cursor; true when hopping is now on.
+	public static boolean toggleHopMovement() {
+		freeCursorPreferred = !freeCursorPreferred;
+		return !freeCursorPreferred;
 	}
 
 	@Override
@@ -226,6 +249,14 @@ public final class VirtualMouseState implements VirtualMouse {
 		}
 	}
 
+	/// Vanilla only drags once the mouse moves, and then at the new spot, so a drag that starts
+	/// with a jump to the next slot would leave out the slot it started on (spreading a stack
+	/// would skip it). A real mouse always jitters a little; move half a pixel to do the same.
+	private void nudgeAfterPress() {
+		((MouseHandlerAccessor) minecraft.mouseHandler).controlify$invokeOnMove(
+				minecraft.getWindow().handle(), currentX + 0.5, currentY /*? if >=26.3 {*/, 0.5, 0/*?}*/);
+	}
+
 	private void simulateMousePress(int button, int action, int modifiers) {
 		((MouseHandlerAccessor) minecraft.mouseHandler).controlify$invokeOnButton(
 				minecraft.getWindow().handle(), new MouseButtonInfo(button, modifiers), action);
@@ -254,6 +285,7 @@ public final class VirtualMouseState implements VirtualMouse {
 			}
 			leftClickDown = true;
 			this.simulateMousePress(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.PRESS, 0);
+			this.nudgeAfterPress();
 		} else if (leftClickDown && !ControlifyActions.VMOUSE_LCLICK.on(controller).latch().isLatchActive()) {
 			this.simulateMousePress(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.RELEASE, 0);
 			leftClickDown = false;
@@ -268,6 +300,7 @@ public final class VirtualMouseState implements VirtualMouse {
 			}
 			rightClickDown = true;
 			this.simulateMousePress(InputConstants.MOUSE_BUTTON_RIGHT, InputConstants.PRESS, 0);
+			this.nudgeAfterPress();
 		} else if (rightClickDown && !ControlifyActions.VMOUSE_RCLICK.on(controller).latch().isLatchActive()) {
 			this.simulateMousePress(InputConstants.MOUSE_BUTTON_RIGHT, InputConstants.RELEASE, 0);
 			rightClickDown = false;

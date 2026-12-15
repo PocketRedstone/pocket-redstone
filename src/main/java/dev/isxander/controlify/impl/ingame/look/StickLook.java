@@ -13,6 +13,9 @@ import dev.isxander.controlify.impl.action.ControlifyActions;
 import dev.isxander.controlify.impl.config.settings.profile.InputSettings;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
 import dev.isxander.controlify.impl.utils.ControllerUtils;
+import dev.isxander.controlify.mixins.feature.look.CameraAccessor;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemUseAnimation;
 import org.joml.Vector2d;
 import org.jspecify.annotations.NonNull;
@@ -21,6 +24,9 @@ import org.jspecify.annotations.NonNull;
 public final class StickLook implements LookSource {
 	// This roughly matches Bedrock Edition's default 100% sensitivity
 	private static final double DEGREES_PER_SECOND_AT_FULL_SENSITIVITY = 10.0 * 20.0;
+	/// Below this share of the normal view width, the view counts as zoomed in.
+	private static final double ZOOM_THRESHOLD = 0.85;
+	private static final double MIN_ZOOM_MULTIPLIER = 0.1;
 
 	private final ControllerImpl controller;
 
@@ -71,11 +77,29 @@ public final class StickLook implements LookSource {
 							? 0.15f
 							: animation == ItemUseAnimation.SPYGLASS ? 0.2f : 0.6f;
 			impulse.mul(aimMultiplier);
+			if (!AimingItems.isAiming(animation)) {
+				impulse.mul(zoomMultiplier());
+			}
 		}
 
 		out.rate(
 				impulse.x * settings.sensitivity.hLookSensitivity * DEGREES_PER_SECOND_AT_FULL_SENSITIVITY,
 				impulse.y * settings.sensitivity.vLookSensitivity * DEGREES_PER_SECOND_AT_FULL_SENSITIVITY
 		);
+	}
+
+	/// Zoom mods such as Zoomify narrow the field of view but leave the stick turning at full speed,
+	/// so the view swings past targets. Turn slower in step with how far in the view is zoomed, as a
+	/// mouse does. Vanilla's own narrowing (bow, spyglass, slowness) is left out, as aiming already
+	/// has its own reduction, and so are small changes such as underwater.
+	private static float zoomMultiplier() {
+		Minecraft minecraft = Minecraft.getInstance();
+		Camera camera = minecraft.gameRenderer.mainCamera();
+		float fov = camera.getFov();
+		float baseFov = minecraft.options.fov().get() * ((CameraAccessor) camera).controlify$getFovModifier();
+		if (fov <= 0f || baseFov <= 0f) return 1f;
+		double ratio = Math.tan(Math.toRadians(fov) / 2) / Math.tan(Math.toRadians(baseFov) / 2);
+		if (ratio >= ZOOM_THRESHOLD) return 1f;
+		return (float) Math.max(MIN_ZOOM_MULTIPLIER, ratio);
 	}
 }

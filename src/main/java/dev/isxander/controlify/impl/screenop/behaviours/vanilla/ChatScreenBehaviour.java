@@ -12,6 +12,8 @@ import dev.isxander.controlify.api.screenop.*;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.action.ControlifyActions;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
+import com.mojang.brigadier.suggestion.Suggestion;
+import dev.isxander.controlify.impl.gui.keyboard.ChatLinkFinder;
 import dev.isxander.controlify.impl.gui.keyboard.CommonKeyboardHints;
 import dev.isxander.controlify.impl.gui.keyboard.KeyboardWidget;
 import dev.isxander.controlify.impl.utils.LazyComponentDims;
@@ -20,7 +22,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public final class ChatScreenBehaviour implements ScreenBehaviour {
 	private final Access access;
@@ -122,6 +127,14 @@ public final class ChatScreenBehaviour implements ScreenBehaviour {
 		boolean controlify$useSuggestion();
 
 		boolean controlify$hasAvailableSuggestions();
+
+		/// The server's suggestions for the command being typed, best first, whether or not the
+		/// vanilla list is showing. Empty for plain chat.
+		List<Suggestion> controlify$serverSuggestions();
+
+		/// Puts a suggestion from {@link #controlify$serverSuggestions()} into the chat box. A
+		/// space follows a finished word, so the next word's suggestions arrive straight away.
+		boolean controlify$applySuggestion(Suggestion suggestion);
 	}
 
 	public interface Access {
@@ -130,5 +143,11 @@ public final class ChatScreenBehaviour implements ScreenBehaviour {
 		@Nullable KeyboardWidget controlify$getKeyboard();
 
 		@Nullable CmdSuggestionsController controlify$getSuggestionsController();
+
+		/// The clickable text in chat, newest first.
+		List<ChatLinkFinder.Link> controlify$findLinks();
+
+		/// Uses a link as a mouse click on it would.
+		boolean controlify$clickLink(Style style);
 	}
 }

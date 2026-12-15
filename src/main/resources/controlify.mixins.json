@@ -38,6 +38,7 @@
     "feature.guide.screen.AbstractContainerScreenAccessor",
     "feature.guide.screen.AbstractWidgetMixin",
     "feature.guide.screen.TabNavigationBarMixin",
+    "feature.look.CameraAccessor",
     "feature.input.MinecraftMixin",
     "feature.oofinput.MinecraftMixin",
     "feature.patches.analogueboat.AbstractBoatMixin",

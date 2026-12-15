@@ -58,6 +58,12 @@
       "then": { "translate": "controlify.guide.container.quick_move" }
     },
     {
+      "for": "controlify:inv_full_preview",
+      "where": "right",
+      "if": { "all_of": ["controlify:shulkerboxtooltip_loaded", "controlify:hovering_item_has_contents"] },
+      "then": { "translate": "controlify.guide.container.full_preview" }
+    },
+    {
       "for": "controlify:inv_take_half",
       "where": "right",
       "if": {

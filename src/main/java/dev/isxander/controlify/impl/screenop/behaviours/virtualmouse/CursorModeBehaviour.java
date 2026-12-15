@@ -56,6 +56,13 @@ public final class CursorModeBehaviour implements ScreenBehaviour {
 	@Override
 	public void handleNavigation(Controller controller, Runnable next) {
 		while (context.isCurrentScreen() && ControlifyActions.VMOUSE_TOGGLE.on(controller).pulse().consumePulse()) {
+			if (mouse.mode() != VirtualMouseMode.DEFAULT && mouse.hopOffered()) {
+				boolean hopping = VirtualMouseState.toggleHopMovement();
+				context.playClickSound();
+				MinecraftUtil.sendToast(Component.translatable(hopping ? "controlify.toast.cursor_hop.title" : "controlify.toast.cursor_free.title"),
+						Component.translatable(hopping ? "controlify.toast.cursor_hop.description" : "controlify.toast.cursor_free.description"), false);
+				continue;
+			}
 			if (mouse.mode() != VirtualMouseMode.DEFAULT) {
 				MinecraftUtil.sendToast(Component.translatable("controlify.toast.vmouse_unavailable.title"),
 						Component.translatable("controlify.toast.vmouse_unavailable.description"), false);

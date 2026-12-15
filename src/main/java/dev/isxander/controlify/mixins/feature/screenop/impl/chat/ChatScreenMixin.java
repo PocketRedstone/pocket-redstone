@@ -13,6 +13,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.isxander.controlify.api.gui.keyboard.KeyboardLayouts;
 import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.gui.keyboard.ChatKeyboardDucky;
+import dev.isxander.controlify.impl.gui.keyboard.ChatLinkFinder;
+import dev.isxander.controlify.impl.gui.screen.CommandWheel;
+import dev.isxander.controlify.impl.utils.MinecraftUtil;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.network.chat.Style;
 import dev.isxander.controlify.impl.gui.keyboard.KeyboardWidget;
 import dev.isxander.controlify.impl.gui.keyboard.KeyboardWidgets;
 import dev.isxander.controlify.impl.gui.keyboard.MixinInputTarget;
@@ -43,6 +48,18 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 	protected EditBox input;
 	@Shadow
 	private CommandSuggestions commandSuggestions;
+	@Shadow
+	private ChatComponent.DisplayMode displayMode;
+	@Shadow
+	protected String initial;
+
+	@Shadow
+	private boolean handleComponentClicked(Style clicked, boolean allowInsertions) {
+		throw new AssertionError();
+	}
+
+	@Shadow
+	public abstract String normalizeChatMessage(String message);
 
 	@Unique private KeyboardWidget keyboard;
 	@Unique private float shiftChatAmt = 0f;
@@ -206,5 +223,28 @@ public abstract class ChatScreenMixin extends Screen implements ChatScreenBehavi
 	@Override
 	public ChatScreenBehaviour.CmdSuggestionsController controlify$getSuggestionsController() {
 		return (ChatScreenBehaviour.CmdSuggestionsController) this.commandSuggestions;
+	}
+
+	@Override
+	public List<ChatLinkFinder.Link> controlify$findLinks() {
+		return ChatLinkFinder.find(minecraft.gui.hud.getChat(), this.font, this.height, minecraft.gui.hud.getGuiTicks(), this.displayMode);
+	}
+
+	@Override
+	public boolean controlify$clickLink(Style style) {
+		boolean used = this.handleComponentClicked(style, false);
+		if (used && MinecraftUtil.getScreen() == (Object) this) {
+			this.initial = this.input.getValue();
+		}
+		return used;
+	}
+
+	/// Counts sent commands, so the quick chat wheel can offer the ones used most.
+	@Inject(method = "handleChatInput", at = @At("HEAD"))
+	private void recordCommandUse(String msg, boolean addToRecent, CallbackInfo ci) {
+		String normalized = this.normalizeChatMessage(msg);
+		if (normalized.startsWith("/")) {
+			CommandWheel.recordUse(normalized);
+		}
 	}
 }

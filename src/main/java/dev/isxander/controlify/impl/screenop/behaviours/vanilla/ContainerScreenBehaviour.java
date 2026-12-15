@@ -37,6 +37,8 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 	private final GuideInstance<ContainerContext> guide;
 	private final GuideRenderer.Renderable guideRenderer;
 	private @Nullable Slot previousSlot;
+	/// The last slot quick-moved while Y is held, so each slot moves once per sweep.
+	private @Nullable Slot lastQuickMoved;
 
 	public ContainerScreenBehaviour(ScreenContext<? extends AbstractContainerScreen<?>> context) {
 		this.context = context;
@@ -55,28 +57,39 @@ public final class ContainerScreenBehaviour implements ScreenBehaviour {
 		}
 		var slot = geometry.controlify$getHoveredSlot();
 		boolean slotActionTaken = false;
+		if (slot != null && slot.hasItem() && access.controlify$handleItemSlotActions((ControllerImpl) controller)) {
+			// Handled pulses are consumed; still continue so back/tab are not swallowed.
+			next.run();
+			return;
+		}
+
+		// A and X press and hold the real mouse buttons, so everything a mouse can do works:
+		// hold A and move to spread a stack evenly, hold X and move to drop one in each slot,
+		// double-tap A to gather all of an item. Y is quick move, handled below.
+		ControlifyActions.INV_SELECT.on(controller).pulse().consumeAllPulses();
+		ControlifyActions.INV_TAKE_HALF.on(controller).pulse().consumeAllPulses();
+		ControlifyActions.VMOUSE_SHIFT_CLICK.on(controller).pulse().consumeAllPulses();
+		context.virtualMouse().emulateClicks(controller);
+
+		slot = MinecraftUtil.getScreen() == screen ? geometry.controlify$getHoveredSlot() : null;
+		boolean quickMoveHeld = ControlifyActions.INV_QUICK_MOVE.on(controller).latch().isLatchActive();
 		if (slot != null) {
-			if (slot.hasItem() && access.controlify$handleItemSlotActions((ControllerImpl) controller)) {
-				// Handled pulses are consumed; still continue so back/tab are not swallowed.
-				next.run();
-				return;
-			}
-			if (ControlifyActions.INV_SELECT.on(controller).pulse().consumeAllPulses()) {
-				access.controlify$clickSlot(slot, slot.index, 0, ContainerInput.PICKUP);
-				context.playNavigationHaptic(controller);
-			}
 			boolean slotHasItem = slot.hasItem();
 			while (MinecraftUtil.getScreen() == screen && ControlifyActions.INV_QUICK_MOVE.on(controller).pulse().consumePulse()) {
 				access.controlify$clickSlot(slot, slot.index, 0, ContainerInput.QUICK_MOVE);
 				context.playNavigationHaptic(controller);
 				slotActionTaken |= slotHasItem;
+				lastQuickMoved = slot;
 			}
-			if (ControlifyActions.INV_TAKE_HALF.on(controller).pulse().consumeAllPulses()) {
-				access.controlify$clickSlot(slot, slot.index, 1, ContainerInput.PICKUP);
+			// Holding Y while moving quick-moves every slot passed: a chest empties in one sweep.
+			if (quickMoveHeld && slot != lastQuickMoved && slot.hasItem() && screen.getMenu().getCarried().isEmpty()) {
+				access.controlify$clickSlot(slot, slot.index, 0, ContainerInput.QUICK_MOVE);
 				context.playNavigationHaptic(controller);
+				lastQuickMoved = slot;
 			}
-		} else {
-			context.virtualMouse().emulateClicks(controller);
+		}
+		if (!quickMoveHeld) {
+			lastQuickMoved = null;
 		}
 		if (MinecraftUtil.getScreen() == screen && !screen.getMenu().getCarried().isEmpty()) {
 			// Quick move shares a button with drop: a quick move this tick must not also drop the carried stack.

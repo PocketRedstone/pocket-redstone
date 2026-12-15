@@ -12,6 +12,11 @@
   },
   "entrypoints": {
     "fabric-client-gametest": [
+      "dev.isxander.controlify.gametest.tests.XaeroWorldMapTests",
+      "dev.isxander.controlify.gametest.tests.ShulkerBoxTooltipTests",
+      "dev.isxander.controlify.gametest.tests.HandheldChatTests",
+      "dev.isxander.controlify.gametest.tests.HandheldInGameTests",
+      "dev.isxander.controlify.gametest.tests.HandheldInventoryTests",
       "dev.isxander.controlify.gametest.tests.ServerPolicyTests",
       "dev.isxander.controlify.gametest.tests.ManyHotplugTests",
       "dev.isxander.controlify.gametest.tests.ResetControlifySettingsTests",

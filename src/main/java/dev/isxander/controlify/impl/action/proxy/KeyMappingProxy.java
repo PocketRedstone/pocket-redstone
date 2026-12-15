@@ -14,6 +14,7 @@ import dev.isxander.controlify.impl.Controlify;
 import dev.isxander.controlify.impl.action.KeyMappingHandle;
 import dev.isxander.controlify.impl.action.ActionImpl;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
+import dev.isxander.controlify.impl.ingame.AutoHold;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.NonNull;
@@ -80,7 +81,13 @@ final class KeyMappingProxy implements EventSink<ControllerImpl> {
 		if (pulses > 0 && !latchActive) {
 			this.pulseHoldUntilNanos = now + PULSE_HOLD_NANOS;
 		}
-		boolean sourceDown = latchActive || now - this.pulseHoldUntilNanos < 0;
+		boolean autoHeld = AutoHold.isHeld(this.action.actionId());
+		if (autoHeld && (latchActive || pulses > 0)) {
+			// Pressing the trigger while it is held for you hands it back.
+			AutoHold.pressedByPlayer(this.action.actionId());
+			autoHeld = false;
+		}
+		boolean sourceDown = latchActive || autoHeld || now - this.pulseHoldUntilNanos < 0;
 		for (var entry : this.keyMappings.entrySet()) {
 			var state = entry.getValue().state();
 			boolean wasDown = state.isDown();

@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.WorldSelectionList;
 
 public final class SelectWorldScreenBehaviour implements ScreenBehaviour {
 	private final ScreenContext<? extends SelectWorldScreen> context;
@@ -31,6 +32,14 @@ public final class SelectWorldScreenBehaviour implements ScreenBehaviour {
 			context.playClickSound();
 			var minecraft = Minecraft.getInstance();
 			CreateWorldScreen.openFresh(minecraft, () -> MinecraftUtil.setScreen(screen));
+			return;
+		}
+
+		// Y edits the highlighted world.
+		if (ControlifyActions.GUI_ABSTRACT_ACTION_2.on(controller).pulse().consumeAllPulses()
+				&& ((SelectWorldScreenAccessor) screen).controlify$getList().getSelected() instanceof WorldSelectionList.WorldListEntry entry) {
+			context.playClickSound();
+			entry.editWorld();
 			return;
 		}
 

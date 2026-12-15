@@ -24,6 +24,12 @@ public final class SliderBehaviour implements ElementBehaviour {
 	private boolean editing;
 	private boolean toggleEditing = true;
 
+	/// Repeats closer together than this count as one held direction.
+	private static final long HELD_GAP_NANOS = 250_000_000L;
+	private int heldDirection;
+	private int heldRepeats;
+	private long lastAdjustNanos;
+
 	public SliderBehaviour(IntConsumer adjust) {
 		this.adjust = adjust;
 		this.isEditing = () -> editing;
@@ -63,11 +69,29 @@ public final class SliderBehaviour implements ElementBehaviour {
 	private boolean adjustPulses(ScreenContext<?> screen, Controller controller, ActionAccessor action, int direction) {
 		boolean handled = false;
 		while (MinecraftUtil.getScreen() == screen.screen() && action.on(controller).pulse().consumePulse()) {
-			adjust.accept(direction);
+			int steps = this.accelerate(direction);
+			for (int i = 0; i < steps; i++) {
+				adjust.accept(direction);
+			}
 			screen.playNavigationHaptic(controller);
 			handled = true;
 		}
 		return handled;
+	}
+
+	/// Holding a direction speeds the slider up, so a full sweep takes a couple of seconds
+	/// instead of a long hold. A hold shows up as repeats arriving close together.
+	private int accelerate(int direction) {
+		long now = System.nanoTime();
+		boolean held = direction == this.heldDirection && now - this.lastAdjustNanos <= HELD_GAP_NANOS;
+		this.heldRepeats = held ? this.heldRepeats + 1 : 0;
+		this.heldDirection = direction;
+		this.lastAdjustNanos = now;
+
+		if (this.heldRepeats < 4) return 1;
+		if (this.heldRepeats < 10) return 2;
+		if (this.heldRepeats < 18) return 4;
+		return 8;
 	}
 
 	@Override

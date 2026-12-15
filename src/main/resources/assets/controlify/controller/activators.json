@@ -51,16 +51,14 @@
     "editable": true
   },
   "controlify:next_slot": {
-    "type": "pulse_repeat_latch",
-    "source_latch": "span",
-    "initial_delay_ms": 500,
-    "repeat_delay_ms": 200
+    "type": "pulse",
+    "gesture": "tap",
+    "editable": true
   },
   "controlify:prev_slot": {
-    "type": "pulse_repeat_latch",
-    "source_latch": "span",
-    "initial_delay_ms": 500,
-    "repeat_delay_ms": 200
+    "type": "pulse",
+    "gesture": "tap",
+    "editable": true
   },
   "controlify:hotbar_item_select_radial": {
     "type": "span",
@@ -112,8 +110,9 @@
     "editable": true
   },
   "controlify:inv_select": "pulse",
-  "controlify:inv_quick_move": "pulse",
+  "controlify:inv_quick_move": "span",
   "controlify:inv_take_half": "pulse",
+  "controlify:inv_full_preview": "span",
   "controlify:drop_inventory": "pulse",
   "controlify:pick_block": {
     "type": "pulse",
@@ -238,6 +237,18 @@
   "controlify:gui_abstract_action_2": "span",
   "controlify:gui_abstract_action_3": "span",
   "controlify:gui_keyboard_enter": "span",
+  "controlify:gui_page_up": {
+    "type": "pulse_repeat_latch",
+    "source_latch": "span",
+    "initial_delay_ms": 400,
+    "repeat_delay_ms": 150
+  },
+  "controlify:gui_page_down": {
+    "type": "pulse_repeat_latch",
+    "source_latch": "span",
+    "initial_delay_ms": 400,
+    "repeat_delay_ms": 150
+  },
   "controlify:keyboard_petal_up": "continuous",
   "controlify:keyboard_petal_down": "continuous",
   "controlify:keyboard_petal_left": "continuous",
@@ -247,6 +258,8 @@
   "controlify:keyboard_key_south": "span",
   "controlify:keyboard_key_west": "span",
   "controlify:keyboard_commands": "span",
+  "controlify:keyboard_links": "span",
+  "controlify:keyboard_pin_command": "span",
   "controlify:quick_chat": {
     "type": "span",
     "editable": true
@@ -366,6 +379,8 @@
   "controlify:vmouse_shift_click": "span",
   "controlify:vmouse_scroll_down": "continuous",
   "controlify:vmouse_scroll_up": "continuous",
+  "controlify:vmouse_scroll_left": "continuous",
+  "controlify:vmouse_scroll_right": "continuous",
   "controlify:vmouse_shift": "span",
   "controlify:vmouse_page_next": "pulse",
   "controlify:vmouse_page_prev": "pulse",

@@ -61,6 +61,8 @@ public class RadialMenuScreen extends Screen {
 	private int pageIndex;
 	private int selectedButton = -1;
 	private int idleTicks;
+	private int neutralTicks;
+	private static final int NEUTRAL_TICKS_TO_ARM = 3;
 	private final int idleTicksTimeout;
 
 	/**
@@ -88,13 +90,14 @@ public class RadialMenuScreen extends Screen {
 		super(text);
 		this.footerText = text;
 		this.controller = controller;
+		// With named pages only, there are no numbered pages and the first named page opens.
 		this.userPages = userPages.isEmpty()
-				? Collections.singletonList(new RadialItem[0])
+				? (bonusPages.isEmpty() ? Collections.singletonList(new RadialItem[0]) : List.of())
 				: userPages.stream().map(RadialItem[]::clone).toList();
 		this.bonusPages = bonusPages.stream()
 				.map(page -> new RadialPage(page.name(), page.items().clone()))
 				.toList();
-		this.pageIndex = this.bonusPages.size();
+		this.pageIndex = this.userPages.isEmpty() ? 0 : this.bonusPages.size();
 		this.parent = parent;
 		this.idleTicksTimeout = controller.input().settings().radialMenu.radialButtonFocusTimeoutTicks;
 		this.openAction = openAction;
@@ -187,8 +190,18 @@ public class RadialMenuScreen extends Screen {
 		float y = ControlifyActions.RADIAL_AXIS_DOWN.on(controller).continuous().getContinuous()
 				- ControlifyActions.RADIAL_AXIS_UP.on(controller).continuous().getContinuous();
 		float threshold = controller.input().settings().buttonActivationThreshold;
+		boolean tilted = Math.abs(x) >= threshold || Math.abs(y) >= threshold;
 
-		if (Math.abs(x) >= threshold || Math.abs(y) >= threshold) {
+		// Either stick chooses, so a stick already held when the wheel opens (walking, looking)
+		// must not pick for the player: wait until the sticks have been let go once. A held stick
+		// can read as centred for a tick while the wheel's layer takes over, so the sticks must stay
+		// centred for a few ticks.
+		if (this.neutralTicks < NEUTRAL_TICKS_TO_ARM) {
+			this.neutralTicks = tilted ? 0 : this.neutralTicks + 1;
+			return;
+		}
+
+		if (tilted) {
 			float angle = Mth.wrapDegrees(Mth.RAD_TO_DEG * (float) Mth.atan2(y, x) - 90f) + 180f;
 			float each = 360f / buttons.length;
 			int newSelected = Mth.floor((angle + each / 2f) / each) % buttons.length;

@@ -41,6 +41,10 @@ public final class ContextualStateContributors {
 	private static final Identifier SLOT_HOVERING_SLOT = CUtil.rl("hovering_slot");
 	private static final Identifier SLOT_HOLDING_ITEM = CUtil.rl("holding_item");
 	private static final Identifier SLOT_BUNDLE_SELECTED = CUtil.rl("bundle_selected");
+	/// Gates the full shulker box preview hint, which only works through the ShulkerBoxTooltip compat.
+	private static final Identifier FACT_SHULKERBOXTOOLTIP_LOADED = CUtil.rl("shulkerboxtooltip_loaded");
+	private static final boolean SHULKERBOXTOOLTIP_LOADED =
+			dev.isxander.controlify.impl.platform.main.PlatformMainUtil.isModLoaded("shulkerboxtooltip");
 
 	public static final ContextualStateContributor<Context> COMMON = (context, sink) -> {
 		sink.contributeFact(
@@ -163,6 +167,11 @@ public final class ContextualStateContributors {
 		sink.contributeFact(
 				CUtil.rl("cursor_outside_container"),
 				context.cursorOutsideContainer()
+		);
+
+		sink.contributeFact(
+				FACT_SHULKERBOXTOOLTIP_LOADED,
+				SHULKERBOXTOOLTIP_LOADED
 		);
 	};
 

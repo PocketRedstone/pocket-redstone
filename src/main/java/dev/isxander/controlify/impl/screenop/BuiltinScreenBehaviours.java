@@ -13,6 +13,7 @@ import dev.isxander.controlify.compat.ControlifyCompat;
 import dev.isxander.controlify.impl.gui.controllers.BindController;
 import dev.isxander.controlify.impl.gui.keyboard.*;
 import dev.isxander.controlify.impl.gui.screen.*;
+import dev.isxander.controlify.impl.screenop.behaviours.compat.XaeroWorldMapBehaviour;
 import dev.isxander.controlify.impl.screenop.behaviours.element.*;
 import dev.isxander.controlify.impl.screenop.behaviours.screen.*;
 import dev.isxander.controlify.impl.screenop.behaviours.vanilla.*;
@@ -21,6 +22,9 @@ import dev.isxander.controlify.mixins.feature.screenop.impl.container.CreativeMo
 import dev.isxander.controlify.mixins.feature.screenop.impl.outofgame.*;
 import dev.isxander.controlify.mixins.feature.screenop.runtime.SliderAccessor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.*;
 import net.minecraft.client.gui.screens.*;
@@ -52,7 +56,17 @@ public final class BuiltinScreenBehaviours {
 		registry.<SelectWorldScreen>register(SelectWorldScreen.class, SelectWorldScreenBehaviour::new);
 		registry.<AbstractContainerScreen<?>>register((Class) AbstractContainerScreen.class, context -> {
 			((ScreenContextImpl<?>) context).virtualMouse().setDefaultMode(VirtualMouseMode.CURSOR_SCROLL);
+			((ScreenContextImpl<?>) context).virtualMouse().offerHopMovement();
 			return new ContainerScreenBehaviour(context);
+		});
+		// Xaero's World Map is only known by name. It runs ahead of the cursor so it can stop
+		// the cursor's scrolling; the map needs the cursor for everything but panning and zoom.
+		registry.register(Screen.class, 150, context -> {
+			if (!XaeroWorldMapBehaviour.isMap(context.screen())) {
+				return new ScreenBehaviour() {};
+			}
+			((ScreenContextImpl<?>) context).virtualMouse().setDefaultMode(VirtualMouseMode.ENABLED);
+			return new XaeroWorldMapBehaviour(context);
 		});
 		registry.<AbstractRecipeBookScreen<?>>register((Class) AbstractRecipeBookScreen.class, RecipeBookScreenBehaviour::new);
 		registry.<CreativeModeInventoryScreen>register(CreativeModeInventoryScreen.class, CreativeModeInventoryScreenBehaviour::new);
@@ -98,24 +112,25 @@ public final class BuiltinScreenBehaviours {
 		registry.register(KeyboardWidget.class, keyboard -> keyboard);
 
 		registry.register(BindController.BindControllerElement.class, element -> element);
-		registry.register(WorldSelectionList.WorldListEntry.class, ElementBehaviours.button(entry -> {
-			if (context.screen() instanceof SelectWorldScreen screen) {
-				screen.setFocused(((SelectWorldScreenAccessor) screen).controlify$getPlayWorldButton());
-			}
-		}, entry -> {
-			// only moves focus to the play button; silent like before
-		}));
+		// A on a world plays it, and A on a server joins it: one press, no detour to the buttons below.
+		registry.register(WorldSelectionList.WorldListEntry.class, ElementBehaviours.button(
+				entry -> ((WorldSelectionList.WorldListEntry) entry).joinWorld(),
+				entry -> playClickSound()
+		));
 		registry.register(ServerSelectionList.Entry.class, entry -> {
 			if (entry instanceof ServerSelectionList.LANHeader) {
 				return ElementBehaviours.chain();
 			}
 			return ElementBehaviours.<ServerSelectionList.Entry>button(ignored -> {
 				if (context.screen() instanceof JoinMultiplayerScreen screen) {
-					screen.setFocused(((JoinMultiplayerScreenAccessor) screen).controlify$getJoinButton());
+					Button join = ((JoinMultiplayerScreenAccessor) screen).controlify$getJoinButton();
+					if (join != null && join.active) {
+						join.onPress(dev.isxander.controlify.impl.utils.KeyEvents.of(InputConstants.KEY_RETURN, 0, 0));
+					} else {
+						screen.setFocused(join);
+					}
 				}
-			}, ignored -> {
-				// only moves focus to the join button; silent like before
-			}).create(entry);
+			}, ignored -> playClickSound()).create(entry);
 		});
 		registerLanguageEntries(registry);
 		if (context.screen() instanceof ChatScreen) {
@@ -164,6 +179,10 @@ public final class BuiltinScreenBehaviours {
 		} catch (ClassNotFoundException exception) {
 			throw new IllegalStateException("Language selection entry class is unavailable", exception);
 		}
+	}
+
+	private static void playClickSound() {
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
 	}
 
 	private static void adjustSlider(AbstractSliderButton slider, int direction) {

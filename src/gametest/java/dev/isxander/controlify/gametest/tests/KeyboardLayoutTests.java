@@ -9,6 +9,7 @@ package dev.isxander.controlify.gametest.tests;
 import dev.isxander.controlify.gametest.framework.CTestUtil;
 import dev.isxander.controlify.gametest.framework.controller.ControlifyGameTestContext;
 import dev.isxander.controlify.impl.gui.keyboard.KeyboardWidget;
+import dev.isxander.controlify.impl.gui.keyboard.KeyboardWidgets;
 import dev.isxander.controlify.impl.utils.MinecraftUtil;
 import dev.isxander.sdl.SdlGamepad;
 import net.fabricmc.api.ClientModInitializer;
@@ -46,8 +47,14 @@ public class KeyboardLayoutTests implements FabricClientGameTest, ClientModIniti
 			//world.getClientLevel().waitForChunksRender();
 			//?}
 
-			runLocaleTest(context, controlify);
-			runChatTypingTest(context, controlify);
+			// These test the grid keyboard, which follows the language's layout; the flower keyboard does not.
+			KeyboardWidgets.setGridForTests(true);
+			try {
+				runLocaleTest(context, controlify);
+				runChatTypingTest(context, controlify);
+			} finally {
+				KeyboardWidgets.setGridForTests(false);
+			}
 		}
 	}
 

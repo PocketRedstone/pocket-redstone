@@ -141,6 +141,7 @@ val commonManifest = manifests.manifest {
     ifPresent("dep.sodium") { mixin("controlify-compat.sodium.mixins.json") }
     ifPresent("dep.svc") { mixin("controlify-compat.simple-voice-chat.mixins.json") }
     mixin("controlify-compat.rrls.mixins.json")
+    mixin("controlify-compat.shulkerboxtooltip.mixins.json")
 
     dependency("minecraft", REQUIRED, minecraftRange)
     dependency("yet_another_config_lib_v3", REQUIRED, "*")

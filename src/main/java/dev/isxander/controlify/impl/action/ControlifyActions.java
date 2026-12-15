@@ -185,6 +185,10 @@ public final class ControlifyActions {
 			.id(CUtil.rl("inv_take_half"))
 			.category(INVENTORY_CATEGORY)
 			.layer(BuiltinActionLayers.CONTAINER));
+	public static final ActionAccessor INV_FULL_PREVIEW = register(ActionSpec.builder()
+			.id(CUtil.rl("inv_full_preview"))
+			.category(INVENTORY_CATEGORY)
+			.layer(BuiltinActionLayers.CONTAINER));
 	public static final ActionAccessor DROP_INVENTORY = register(ActionSpec.builder()
 			.id(CUtil.rl("drop_inventory"))
 			.category(INVENTORY_CATEGORY)
@@ -307,6 +311,14 @@ public final class ControlifyActions {
 			.id(CUtil.rl("gui_keyboard_enter"))
 			.category(GUI_CATEGORY)
 			.layer(BuiltinActionLayers.REGULAR_SCREEN));
+	public static final ActionAccessor GUI_PAGE_UP = register(ActionSpec.builder()
+			.id(CUtil.rl("gui_page_up"))
+			.category(GUI_CATEGORY)
+			.layer(BuiltinActionLayers.REGULAR_SCREEN));
+	public static final ActionAccessor GUI_PAGE_DOWN = register(ActionSpec.builder()
+			.id(CUtil.rl("gui_page_down"))
+			.category(GUI_CATEGORY)
+			.layer(BuiltinActionLayers.REGULAR_SCREEN));
 	public static final ActionAccessor KEYBOARD_PETAL_UP = keyboardWheel("keyboard_petal_up");
 	public static final ActionAccessor KEYBOARD_PETAL_DOWN = keyboardWheel("keyboard_petal_down");
 	public static final ActionAccessor KEYBOARD_PETAL_LEFT = keyboardWheel("keyboard_petal_left");
@@ -322,6 +334,8 @@ public final class ControlifyActions {
 	public static final ActionAccessor KEYBOARD_CURSOR_LEFT = keyboardWheel("keyboard_cursor_left");
 	public static final ActionAccessor KEYBOARD_CURSOR_RIGHT = keyboardWheel("keyboard_cursor_right");
 	public static final ActionAccessor KEYBOARD_COMMANDS = keyboardWheel("keyboard_commands");
+	public static final ActionAccessor KEYBOARD_LINKS = keyboardWheel("keyboard_links");
+	public static final ActionAccessor KEYBOARD_PIN_COMMAND = keyboardWheel("keyboard_pin_command");
 	public static final ActionAccessor GUI_NAVI_UP = register(ActionSpec.builder()
 			.id(CUtil.rl("gui_navi_up"))
 			.category(GUI_CATEGORY)
@@ -424,6 +438,14 @@ public final class ControlifyActions {
 			.layer(BuiltinActionLayers.V_MOUSE_CURSOR));
 	public static final ActionAccessor VMOUSE_SCROLL_UP = register(ActionSpec.builder()
 			.id(CUtil.rl("vmouse_scroll_up"))
+			.category(VMOUSE_CATEGORY)
+			.layer(BuiltinActionLayers.V_MOUSE_CURSOR));
+	public static final ActionAccessor VMOUSE_SCROLL_LEFT = register(ActionSpec.builder()
+			.id(CUtil.rl("vmouse_scroll_left"))
+			.category(VMOUSE_CATEGORY)
+			.layer(BuiltinActionLayers.V_MOUSE_CURSOR));
+	public static final ActionAccessor VMOUSE_SCROLL_RIGHT = register(ActionSpec.builder()
+			.id(CUtil.rl("vmouse_scroll_right"))
 			.category(VMOUSE_CATEGORY)
 			.layer(BuiltinActionLayers.V_MOUSE_CURSOR));
 	public static final ActionAccessor VMOUSE_SHIFT = register(ActionSpec.builder()

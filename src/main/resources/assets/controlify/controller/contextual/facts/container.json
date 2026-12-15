@@ -43,6 +43,14 @@
       }
     }
   },
+  "controlify:hovering_item_has_contents": {
+    "slot": "controlify:hovering_slot",
+    "item": {
+      "predicates": {
+        "minecraft:container": {}
+      }
+    }
+  },
   "controlify:selected_bundle_slot": {
     "slot": "controlify:bundle_selected",
     "item": {}

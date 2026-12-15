@@ -13,6 +13,8 @@ import dev.isxander.controlify.impl.ingame.look.CameraLookSink;
 import dev.isxander.controlify.impl.ingame.look.LookPipeline;
 import dev.isxander.controlify.impl.ingame.look.LookRegistryImpl;
 import dev.isxander.controlify.impl.gui.screen.RadialItems.RadialPage;
+import dev.isxander.controlify.api.gui.font.ActionGlyphs;
+import dev.isxander.controlify.impl.gui.screen.CommandWheel;
 import dev.isxander.controlify.impl.gui.screen.QuickChatItems;
 import dev.isxander.controlify.impl.gui.screen.RadialItems;
 import dev.isxander.controlify.impl.gui.screen.RadialMenuScreen;
@@ -66,8 +68,11 @@ public class InGameInputHandler {
 		ControllerPlayerMovement.ensureCorrectInput(minecraft.player);
 
 		if (isController) {
+			AutoHold.tick(minecraft);
 			handleKeybinds();
 			preventFlyDrifting();
+		} else if (AutoHold.active() != null) {
+			AutoHold.stop();
 		}
 	}
 
@@ -240,6 +245,10 @@ public class InGameInputHandler {
 			if (canSwitchGameMode()) {
 				bonusPages.add(RadialItems.createGameModes());
 			}
+			// Bonus pages sit before the user's pages and the wheel opens on the first user page,
+			// so the last bonus page (hands-free attack/use) is one LB press away, mod keys two.
+			bonusPages.addAll(RadialItems.createUnboundModPages(controller));
+			bonusPages.add(RadialItems.createAutoHold());
 
 			MinecraftUtil.setScreen(new RadialMenuScreen(
 					controller,
@@ -252,11 +261,22 @@ public class InGameInputHandler {
 		}
 
 		if (ControlifyActions.QUICK_CHAT.on(controller).pulse().consumeAllPulses()) {
+			// Commands first when there are any, then ready-made messages; LB/RB switch page.
+			var pages = new ArrayList<RadialPage>();
+			RadialMenuScreen.RadialItem[] commands = CommandWheel.items();
+			if (commands.length > 0) {
+				pages.add(new RadialPage(Component.translatable("controlify.quick_chat.commands"), commands));
+			}
+			pages.add(new RadialPage(Component.translatable("controlify.quick_chat.messages"), QuickChatItems.create()));
+			Component hint = commands.length > 0
+					? Component.translatable("controlify.quick_chat.hint")
+					: Component.translatable("controlify.quick_chat.hint_pin", ActionGlyphs.action(ControlifyActions.KEYBOARD_PIN_COMMAND));
 			MinecraftUtil.setScreen(new RadialMenuScreen(
 					controller,
 					ControlifyActions.QUICK_CHAT,
-					QuickChatItems.create(),
-					Component.translatable("controlify.quick_chat.hint"),
+					List.of(),
+					pages,
+					hint,
 					null
 			));
 		}

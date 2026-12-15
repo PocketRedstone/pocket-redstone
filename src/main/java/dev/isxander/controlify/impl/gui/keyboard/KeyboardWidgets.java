@@ -14,8 +14,15 @@ public final class KeyboardWidgets {
 	private KeyboardWidgets() {
 	}
 
+	/// Game tests of the grid keyboard turn this on while they run.
+	private static volatile boolean gridForTests;
+
 	public static boolean useFlower() {
-		return !DebugProperties.GRID_KEYBOARD;
+		return !DebugProperties.GRID_KEYBOARD && !gridForTests;
+	}
+
+	public static void setGridForTests(boolean grid) {
+		gridForTests = grid;
 	}
 
 	/// The keyboard's height on a screen of this height.

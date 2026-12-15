@@ -12,6 +12,7 @@ import dev.isxander.controlify.impl.action.ControlifyActions;
 import dev.isxander.controlify.impl.gui.radial.RadialIcon;
 import dev.isxander.controlify.impl.gui.radial.RadialIconManager;
 import dev.isxander.controlify.impl.controller.ControllerImpl;
+import dev.isxander.controlify.impl.ingame.AutoHold;
 import dev.isxander.controlify.impl.utils.CUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -25,7 +26,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -61,6 +64,54 @@ public final class RadialItems {
 		return new RadialPage(
 			Component.translatable("controlify.action.controlify.game_mode_switcher"),
 			items
+		);
+	}
+
+	/// Pages of mod key mappings that have no controller binding and are not already on the
+	/// user's own wheel, so a controller player can still reach things like a map or a mute key.
+	public static List<RadialPage> createUnboundModPages(ControllerImpl controller) {
+		List<Identifier> onWheel = controller.settings().input.radialMenu.radialActions;
+		List<RadialMenuScreen.RadialItem> items = controller.input().getAllActions().stream()
+				.filter(action -> action.spec().id().getNamespace().equals(ControlifyActions.MODDED_ACTION_NAMESPACE))
+				.filter(action -> action.bindings().isEmpty())
+				.filter(action -> !onWheel.contains(action.spec().id()))
+				.sorted(Comparator.comparing(action -> action.spec().name().getString(), String.CASE_INSENSITIVE_ORDER))
+				.map(action -> getItemForAction(action.spec().id(), controller))
+				.toList();
+
+		if (items.isEmpty()) return List.of();
+
+		List<List<RadialMenuScreen.RadialItem>> chunks = RadialMenuPages.partition(items);
+		List<RadialPage> pages = new ArrayList<>(chunks.size());
+		for (int i = 0; i < chunks.size(); i++) {
+			Component name = chunks.size() == 1
+					? Component.translatable("controlify.radial_menu.mods")
+					: Component.translatable("controlify.radial_menu.mods_page", i + 1, chunks.size());
+			pages.add(new RadialPage(name, chunks.get(i).toArray(RadialMenuScreen.RadialItem[]::new)));
+		}
+		return pages;
+	}
+
+	/// Keep attacking or using without holding the trigger; picking the one already on stops it.
+	public static RadialPage createAutoHold() {
+		RadialMenuScreen.RadialItem[] items = new RadialMenuScreen.RadialItem[2];
+		items[0] = autoHoldItem(AutoHold.Kind.ATTACK, Items.DIAMOND_PICKAXE);
+		items[1] = autoHoldItem(AutoHold.Kind.USE, Items.SHIELD);
+		return new RadialPage(Component.translatable("controlify.auto_hold.page"), items);
+	}
+
+	private static RadialMenuScreen.RadialItem autoHoldItem(AutoHold.Kind kind, net.minecraft.world.item.Item icon) {
+		Component name = AutoHold.active() == kind
+				? Component.translatable("controlify.auto_hold.stop", kind.displayName())
+				: Component.translatable("controlify.auto_hold.start", kind.displayName());
+		return new RadialItemRecord(
+				name,
+				RadialIcon.model(BuiltInRegistries.ITEM.getKey(icon)),
+				() -> {
+					AutoHold.toggle(kind);
+					return true;
+				},
+				CUtil.rl("auto_hold/" + kind.name().toLowerCase(java.util.Locale.ROOT))
 		);
 	}
 
